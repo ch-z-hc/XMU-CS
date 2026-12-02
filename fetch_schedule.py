@@ -321,7 +321,7 @@ def build_html(data):
         "dayNames": DAY_FULL,
         "dayShort": DAY_NAMES,
     }
-    payload_json = json.dumps(payload, ensure_ascii=False)
+    payload_json = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
     html = HTML_TEMPLATE.replace("__DATA__", payload_json)
     return html
 

@@ -24,15 +24,20 @@ raw = {
     "week_info": {"current": sample["defaultWeek"], "auto": sample["autoWeek"], "weeks": sample["weeks"]},
     "periods": sample["periods"], "weekday_order": sample["weekdayOrder"], "schedule": sample["schedule"],
 }
+raw["schedule"] = [dict(row) for row in raw["schedule"]]
+raw["schedule"][0]["KCMC"] = "专题 <基础> & 进阶"
 html = app.build_html(raw)
 assert "__DATA__" not in html
 assert "PRIVATE_" not in html
-embedded = json.loads(html.split("const DATA = ", 1)[1].split(";\n", 1)[0])
+encoded = html.split("const DATA = ", 1)[1].split(";\n", 1)[0]
+assert "<" not in encoded
+embedded = json.loads(encoded)
+assert embedded["schedule"][0]["KCMC"] == "专题 <基础> & 进阶"
 assert embedded["student"] == sample["student"]
 assert embedded["periods"] == sample["periods"]
 assert embedded["weeks"] == sample["weeks"]
 assert embedded["term"] == sample["term"]
-for expected, actual in zip(sample["schedule"], embedded["schedule"]):
+for expected, actual in zip(raw["schedule"], embedded["schedule"]):
     assert all(actual[key] == value for key, value in expected.items())
 assert "<style>" in html and "function render()" in html
 print("PASS template loading, self-contained HTML and synthetic data preservation")
