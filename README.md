@@ -2,7 +2,16 @@
 
 厦门大学课表查询工具，生成可在电脑和手机上查看的课表网页。
 
-![课表页面，模拟数据](docs/schedule-demo.png)
+课表的配色和排版可以在 [HTML 模板](templates/schedule.html) 中调整。下面是使用模拟数据生成的自定义样式示例，蓝线标出今天，色块区分课程。
+
+![白底课表，标题下方依次为周次选择、下一节课和周课表](docs/schedule-custom.png)
+
+<details>
+<summary>查看默认样式</summary>
+
+![默认课表，使用蓝色渐变页头](docs/schedule-demo.png)
+
+</details>
 
 ## 功能
 
