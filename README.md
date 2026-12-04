@@ -4,13 +4,6 @@
 
 ![白底课表，标题下方依次为周次选择、下一节课和周课表](docs/schedule-custom.png)
 
-<details>
-<summary>查看默认样式</summary>
-
-![默认课表，使用蓝色渐变页头](docs/schedule-demo.png)
-
-</details>
-
 ## 功能
 
 - 自动定位本周，支持切换周次。
