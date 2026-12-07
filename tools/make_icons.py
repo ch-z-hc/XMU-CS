@@ -12,21 +12,21 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
 def main():
     artwork = ElementTree.parse(ASSETS / "icon-source.svg").getroot()
-    for name, size in (
-        ("favicon.png", 64),
-        ("apple-touch-icon.png", 180),
-        ("icon-192.png", 192),
-        ("icon-512.png", 512),
+    for name, size, view_box, background in (
+        ("favicon.png", 64, "0 0 96 96", None),
+        ("apple-touch-icon.png", 180, "-14 -14 124 124", "#ffffff"),
+        ("icon-192.png", 192, "-8 -8 112 112", None),
+        ("icon-512.png", 512, "-8 -8 112 112", None),
+        # Keep the mark inside the Android adaptive icon safe zone on a white tile.
+        ("icon-512-maskable.png", 512, "-20 -20 136 136", "#ffffff"),
     ):
-        # Keep the entire mark inside the home-screen mask safe zone.
-        favicon = name == "favicon.png"
-        artwork.set("viewBox", "0 0 96 96" if favicon else "-20 -20 136 136")
+        artwork.set("viewBox", view_box)
         cairosvg.svg2png(
             bytestring=ElementTree.tostring(artwork),
             write_to=str(ASSETS / name),
             output_width=size,
             output_height=size,
-            background_color=None if favicon else "#f5f7ff",
+            background_color=background,
         )
 
 

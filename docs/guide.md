@@ -72,8 +72,9 @@ python fetch_schedule.py --out out/my.html       # 指定输出路径
 
 蓝白色的折叠课表用于浏览器标签和手机主屏幕。
 
-- `assets/icon-192.png`：Android / Chrome 主屏图标
-- `assets/icon-512.png`：PWA 及高分辨率图标
+- `assets/icon-192.png`：Android / Chrome 常规图标（透明底）
+- `assets/icon-512.png`：PWA 启动屏及高分辨率图标（透明底）
+- `assets/icon-512-maskable.png`：Android 主屏自适应图标（白底）
 - `assets/apple-touch-icon.png`：iPhone / iPad「添加到主屏幕」图标
 - `manifest.json`：主屏应用名称、启动方式和图标配置
 
