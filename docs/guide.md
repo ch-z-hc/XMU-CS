@@ -95,7 +95,7 @@ python test/build_html.py
 python tools/build_demo.py
 ```
 
-浏览器回归使用 Playwright：安装后运行 `node test/ui.cjs`，或通过 `PLAYWRIGHT_MODULE` 指定现有安装路径。CI 会检查 320 / 390 / 768 / 1440 像素视口、单日模式、下一节课的自动切换与弹窗键盘操作。所有课程均为模拟数据。
+浏览器回归使用 Playwright。安装后运行 `node test/ui.cjs`，或通过 `PLAYWRIGHT_MODULE` 指定现有安装路径。CI 会检查 320 / 390 / 561 / 768 / 900 / 1440 像素视口、单日模式、跨日与跨周刷新、下一节课的自动切换和弹窗键盘操作。所有课程均为模拟数据。
 
 周次回归覆盖开学前、学期内、学期后及周日边界。演示页面由同一模板和 `docs/schedule-demo.json` 中的模拟数据生成，不读取个人配置或访问教务。
 

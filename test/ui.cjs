@@ -17,12 +17,13 @@ const root = path.resolve(__dirname, '..');
     await page.route('**/*', route => route.request().url() === 'http://schedule.test/'
       ? route.fulfill({ contentType: 'text/html', body: html })
       : route.fulfill({ status: 200, body: '' }));
-    for (const width of [320, 390, 768, 1440]) {
+    for (const width of [320, 390, 561, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 960 });
       await page.goto('http://schedule.test/');
       assert.equal(await page.locator('#nextLesson .name').innerText(), '数据库系统');
       assert.equal(await page.locator('#cardNext').isVisible(), width > 720);
       assert.match(await page.locator('#todayList .is-next').innerText(), /数据库系统/);
+      assert(await page.locator('.grid-scroll').evaluate(el => el.scrollWidth === el.clientWidth));
       if (width > 720) assert(await page.locator('#kb').evaluate(el => el.getBoundingClientRect().top < 400));
       for (const week of ['before', '1', '9', '16', 'after']) {
         await page.selectOption('#weekSel', week);
@@ -69,6 +70,21 @@ const root = path.resolve(__dirname, '..');
     await page.keyboard.press('Escape');
     assert(await next.evaluate(element => element === document.activeElement));
     console.log('PASS next lesson boundary timer, week independence and keyboard details');
+    await page.clock.fastForward(new Date('2026-11-07T23:59:59+08:00').getTime() - await page.evaluate(() => Date.now()));
+    await page.goto('http://schedule.test/');
+    await page.locator('#onlyToday').check({ force: true });
+    assert.equal(await page.inputValue('#weekSel'), '9');
+    await page.clock.runFor(1001);
+    assert.equal(await page.inputValue('#weekSel'), '10');
+    assert.match(await page.innerText('#todayDate'), /11 月 8 日 · 周日/);
+    assert.match(await page.innerText('th.daycol'), /11\/8/);
+    assert.match(await page.locator('.blk').innerText(), /周末示例课/);
+    await page.locator('#onlyToday').uncheck({ force: true });
+    await page.selectOption('#weekSel', '6');
+    await page.clock.fastForward(86400000);
+    assert.equal(await page.inputValue('#weekSel'), '6');
+    assert.match(await page.innerText('#todayDate'), /11 月 9 日 · 周一/);
+    console.log('PASS daily view crosses Sunday and manual week survives refresh');
     await page.clock.setFixedTime(new Date('2026-11-08T10:00:00+08:00'));
     await page.goto('http://schedule.test/');
     await page.locator('#onlyToday').check({ force: true });
