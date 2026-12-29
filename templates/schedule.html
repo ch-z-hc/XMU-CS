@@ -219,7 +219,11 @@ function weekDate(week, xq){
   return d;
 }
 function dateNum(d){ return (d.getMonth()+1)+'/'+d.getDate(); }
-function byTime(a,b){ return (a.KSSJ||0)-(b.KSSJ||0); }
+function courseTimes(c){
+  const startTime = fmt(c.KSSJ) || fmt(DATA.periods.find(p=>+p.DM===+c.KSJCDM)?.KSSJ);
+  const endTime = fmt(c.JSSJ) || fmt(DATA.periods.find(p=>+p.DM===+c.JSJCDM)?.JSSJ);
+  return {startTime, endTime};
+}
 
 function nextLesson(now){
   let next = null;
@@ -232,8 +236,7 @@ function nextLesson(now){
       if(!activeWeek(c, week)) return;
       const date = weekDate(+week, +c.XQ);
       if(!date) return;
-      const startTime = fmt(c.KSSJ ?? DATA.periods.find(p=>+p.DM===+c.KSJCDM)?.KSSJ);
-      const endTime = fmt(c.JSSJ ?? DATA.periods.find(p=>+p.DM===+c.JSJCDM)?.JSSJ);
+      const {startTime, endTime} = courseTimes(c);
       if(!/^\d{2}:\d{2}$/.test(startTime) || !/^\d{2}:\d{2}$/.test(endTime)) return;
       const start = new Date(date), end = new Date(date);
       start.setHours(...startTime.split(':').map(Number), 0, 0);
@@ -337,8 +340,10 @@ function render(){
 
 function renderToday(list, week, status, next){
   const box = $('#todayList');
-  const todayCourses = list.filter(c=>isToday(c.XQ, week)).sort(byTime);
-  const nextToday = next && next.start.toDateString() === new Date().toDateString() && todayCourses.includes(next.c);
+  const todayCourses = list.filter(c=>isToday(c.XQ, week))
+    .map(c=>({c, ...courseTimes(c)}))
+    .sort((a,b)=>(a.startTime || '24:00').localeCompare(b.startTime || '24:00'));
+  const nextToday = next && next.start.toDateString() === new Date().toDateString() && todayCourses.some(item=>item.c===next.c);
   $('#cardNext').classList.toggle('in-today', Boolean(nextToday));
   if(!todayCourses.length){
     const text = status === 'before' ? '尚未开学' : status === 'after' ? '本学期已结束' :
@@ -347,7 +352,7 @@ function renderToday(list, week, status, next){
     return;
   }
   box.innerHTML = '';
-  todayCourses.forEach(c=>{
+  todayCourses.forEach(({c, startTime, endTime})=>{
     const weeks = c.ZCMC || '';
     const div = document.createElement('div'); div.className='lesson';
     const key = c.KCDM+'-'+c.BJMC;
@@ -356,7 +361,7 @@ function renderToday(list, week, status, next){
     const marker = upcoming ? '<span class="next-label">下一节课</span>' : '';
     const room = c.JASMC ? '<span>'+esc(prettyText(c.JASMC))+'</span>' : '';
     const meta = weeks ? '<span>'+esc(prettyText(weeks))+'</span>' : '';
-    div.innerHTML = '<div class="time"><b>'+fmt(c.KSSJ)+'</b><span>'+fmt(c.JSSJ)+'</span></div>'+
+    div.innerHTML = '<div class="time"><b>'+esc(startTime)+'</b><span>'+esc(endTime)+'</span></div>'+
       '<div class="info"><div class="name">'+esc(prettyText(c.KCMC||''))+(c.BJMC?' <span class="class-name">('+esc(prettyText(c.BJMC))+')</span>':'')+'</div>'+
       '<div class="meta2">'+marker+room+meta+'</div></div>'+
       '<div class="color-strip '+courseColor[key]+'"></div>';
@@ -460,9 +465,11 @@ function openCourse(c){
   const modal = $('#courseModal');
   $('#modalTitle').textContent = prettyText(c.KCMC || '课程详情');
   $('#modalClass').textContent = c.BJMC ? '班级：'+prettyText(c.BJMC) : '';
+  const {startTime, endTime} = courseTimes(c);
+  const time = [startTime, endTime].filter(Boolean).join(' - ');
   const rows = [
     ['教师', c.JSXM], ['教室', c.JASMC], ['周次', c.ZCMC],
-    ['时间', (nameMap[c.XQ]||'')+' '+fmt(c.KSSJ)+' - '+fmt(c.JSSJ)]
+    ['时间', [nameMap[c.XQ], time].filter(Boolean).join(' ')]
   ].filter(([,value])=>value);
   $('#modalDetails').innerHTML = rows.map(([label,value])=>
     '<div class="detail-row"><span>'+label+'</span><b>'+esc(prettyText(value))+'</b></div>'

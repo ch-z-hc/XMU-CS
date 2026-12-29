@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm';
 
 const template = readFileSync(new URL('../templates/schedule.html', import.meta.url), 'utf8');
 const data = JSON.parse(readFileSync(new URL('../docs/schedule-demo.json', import.meta.url)));
-const functions = ['fmt', 'activeWeek', 'weekDate', 'nextLesson'].map(name=>
+const functions = ['fmt', 'activeWeek', 'weekDate', 'courseTimes', 'nextLesson'].map(name=>
   template.match(new RegExp('function '+name+'\\([\\s\\S]*?\\n\\}'))[0]
 ).join('\n');
 const context = { DATA: data };
@@ -20,6 +20,13 @@ const fallback = find('2026-11-06T12:00:00');
 assert.equal(fallback.c.KCDM, 'DEMO10');
 assert.equal(fallback.startTime, '16:40');
 assert.equal(fallback.endTime, '18:20');
+// 空字符串也按缺失处理，单独指定的上课时间优先于节次。
+const index = data.schedule.indexOf(fallback.c);
+data.schedule[index] = { ...fallback.c, KSSJ: '16:45', JSSJ: '' };
+const partial = find('2026-11-06T12:00:00');
+assert.equal(partial.startTime, '16:45');
+assert.equal(partial.endTime, '18:20');
+data.schedule[index] = fallback.c;
 assert.equal(find('2026-11-07T12:00:00').start.getDate(), 9);
 assert.equal(find('2026-09-01T00:00:00').start.getDate(), 7);
 assert.equal(find('2027-01-01T00:00:00'), null);

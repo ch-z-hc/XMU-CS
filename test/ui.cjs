@@ -91,7 +91,23 @@ const root = path.resolve(__dirname, '..');
     assert.match(await page.locator('.blk').innerText(), /周末示例课/);
     await page.evaluate(() => { DATA.schedule.length = 0; render(); });
     assert.match(await page.locator('#todayList').innerText(), /今天没有课程/);
+    console.log('PASS weekend course and empty day');
+
+    // 模拟课 DEMO10 只有节次，今日课程、详情和下一节课应显示相同的时间。
+    await page.clock.setFixedTime(new Date('2026-11-06T12:00:00+08:00'));
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 960 });
+      await page.goto('http://schedule.test/');
+      assert.deepEqual(await page.locator('#todayList .time b').allTextContents(), ['08:00', '16:40']);
+      assert.equal(await page.locator('#todayList .is-next .time span').textContent(), '18:20');
+      assert.equal(await page.locator('#nextLesson .time b').textContent(), '16:40');
+      assert.equal(await page.locator('#cardNext').isVisible(), width > 720);
+      await page.locator('#todayList .is-next').click();
+      assert.equal(await page.locator('#modalTitle').innerText(), '形势与政策');
+      assert.match(await page.locator('#modalDetails').innerText(), /周五 16:40 - 18:20/);
+      await page.keyboard.press('Escape');
+    }
     assert.deepEqual(errors, []);
-    console.log('PASS weekend course, empty day and no browser errors');
+    console.log('PASS period fallback, today ordering, course details and no browser errors');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
