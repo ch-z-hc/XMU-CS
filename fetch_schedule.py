@@ -4,14 +4,13 @@
 厦门大学教务服务平台 —— 课表拉取与可视化
 ============================================
 
-给定 学号/工号 和 密码，自动完成统一身份认证(CAS)登录 + 教务微应用(gsapp)会话，
-拉取当前学期课表，并生成一个自包含的 HTML 页面，展示：
-  - 今日课程
-  - 本周课表（周一~周日 网格，可切换周次）
+通过统一身份认证（CAS）查询所选学期的课表，生成可离线查看的 HTML 页面。
+周视图列出周一至周五，今日课程和单日视图包含周末。
+有学期开始日期时，还会显示下一节课。
 
 运行:
     python fetch_schedule.py                 # 使用 config.json 中的账号，拉取并生成 schedule.html
-    python fetch_schedule.py --user X --pass Y
+    python fetch_schedule.py --user X --password Y
     python fetch_schedule.py --week 3        # 指定查看第 3 周
     python fetch_schedule.py --term 20252    # 指定学年学期代码
     python fetch_schedule.py --no-open       # 生成但不自动打开浏览器
@@ -238,7 +237,7 @@ def collect(args):
     username = args.user or os.environ.get("XMU_USER") or cfg.get("username")
     password = args.password or os.environ.get("XMU_PASS") or cfg.get("password")
     if not username or not password:
-        raise SystemExit("未提供账号密码：请在 config.json 填写，或用 --user/--pass、环境变量 XMU_USER/XMU_PASS。")
+        raise SystemExit("未提供账号密码：请在 config.json 填写，或用 --user/--password、环境变量 XMU_USER/XMU_PASS。")
 
     print("[1/5] 登录统一身份认证 ...")
     s = cas_login(make_session(), username, password)
